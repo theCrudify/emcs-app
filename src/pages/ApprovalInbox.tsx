@@ -220,6 +220,7 @@ export default function ApprovalInbox() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-gray-500 uppercase bg-gray-50 dark:bg-gray-700/50">
                 <tr>
+                  <th className="px-5 py-3 text-center w-10">#</th>
                   <th onClick={() => requestPendingSort('id')} className="px-5 py-3 cursor-pointer hover:text-blue-600">Request ID {pendingSort?.key === 'id' ? (pendingSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestPendingSort('userId')} className="px-5 py-3 cursor-pointer hover:text-blue-600">Requester {pendingSort?.key === 'userId' ? (pendingSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestPendingSort('materialId')} className="px-5 py-3 cursor-pointer hover:text-blue-600">Material {pendingSort?.key === 'materialId' ? (pendingSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
@@ -230,11 +231,13 @@ export default function ApprovalInbox() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {paginatedPending.map(req => {
+                {paginatedPending.map((req, idx) => {
                   const mat = getMat(req.materialId);
                   const reqUser = getUser(req.userId);
+                  const rowNo = (pendingPage - 1) * rowsPerPage + idx + 1;
                   return (
                     <tr key={req.id} className="hover:bg-blue-50/40 dark:hover:bg-gray-700/30 transition-colors cursor-pointer" onClick={() => { setSelectedReq(req); setShowRejectForm(false); setComment(''); setRejectComment(''); }}>
+                      <td className="px-5 py-3.5 text-xs text-gray-400 dark:text-gray-500 font-medium text-center">{rowNo}</td>
                       <td className="px-5 py-3.5 font-mono text-xs text-gray-600 dark:text-gray-400">{req.id}</td>
                       <td className="px-5 py-3.5 font-medium text-gray-900 dark:text-white">{reqUser?.name}</td>
                       <td className="px-5 py-3.5">
@@ -249,7 +252,7 @@ export default function ApprovalInbox() {
                   );
                 })}
                 {paginatedPending.length === 0 && (
-                  <tr><td colSpan={7} className="px-5 py-10 text-center text-gray-400 text-sm">No pending requests found.</td></tr>
+                  <tr><td colSpan={8} className="px-5 py-10 text-center text-gray-400 text-sm">No pending requests found.</td></tr>
                 )}
               </tbody>
             </table>
@@ -289,6 +292,7 @@ export default function ApprovalInbox() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-gray-500 uppercase bg-gray-50 dark:bg-gray-700/50">
                 <tr>
+                  <th className="px-5 py-3 text-center w-10">#</th>
                   <th onClick={() => requestHistorySort('id')} className="px-5 py-3 cursor-pointer hover:text-blue-600">ID {historySort?.key === 'id' ? (historySort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestHistorySort('requestedAt')} className="px-5 py-3 cursor-pointer hover:text-blue-600">Date {historySort?.key === 'requestedAt' ? (historySort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestHistorySort('userId')} className="px-5 py-3 cursor-pointer hover:text-blue-600">Requester {historySort?.key === 'userId' ? (historySort.direction === 'asc' ? '↑' : '↓') : ''}</th>
@@ -299,11 +303,13 @@ export default function ApprovalInbox() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {paginatedHistory.map(req => {
+                {paginatedHistory.map((req, idx) => {
                   const mat = getMat(req.materialId);
                   const reqUser = getUser(req.userId);
+                  const rowNo = (historyPage - 1) * rowsPerPage + idx + 1;
                   return (
                     <tr key={req.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                      <td className="px-5 py-3.5 text-xs text-gray-400 dark:text-gray-500 font-medium text-center">{rowNo}</td>
                       <td className="px-5 py-3.5 font-mono text-xs text-gray-500">{req.id}</td>
                       <td className="px-5 py-3.5 text-xs text-gray-400">{new Date(req.requestedAt).toLocaleString()}</td>
                       <td className="px-5 py-3.5 font-medium text-gray-900 dark:text-white">{reqUser?.name}</td>
@@ -331,108 +337,112 @@ export default function ApprovalInbox() {
         </div>
       )}
 
-      {/* Detail Side Panel */}
+      {/* Approval Detail Modal — centered */}
       {selectedReq && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
-          <div className="absolute inset-0 bg-gray-900/50 backdrop-blur-sm" onClick={() => setSelectedReq(null)}></div>
-          <div className="fixed inset-y-0 right-0 flex max-w-full">
-            <div className="w-screen max-w-lg">
-              <div className="h-full flex flex-col bg-white dark:bg-gray-800 shadow-2xl overflow-y-auto border-l border-gray-200 dark:border-gray-700">
-                <div className="p-5 bg-gradient-to-r from-blue-600 to-indigo-700 flex items-center justify-between">
-                  <h2 className="font-bold text-white">Request Detail — {selectedReq.id}</h2>
-                  <button onClick={() => setSelectedReq(null)} className="text-blue-100 hover:text-white p-1.5 rounded-lg hover:bg-white/20 transition-colors"><X size={18} /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40 dark:bg-black/60" onClick={() => { setSelectedReq(null); setShowRejectForm(false); setComment(''); setRejectComment(''); }} />
+          <div className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-800">
+              <div>
+                <p className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Request Detail</p>
+                <h2 className="text-base font-bold text-gray-900 dark:text-white mt-0.5">{selectedReq.id}</h2>
+              </div>
+              <button onClick={() => { setSelectedReq(null); setShowRejectForm(false); setComment(''); setRejectComment(''); }}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto flex-1 p-6 space-y-5">
+              {/* Material block */}
+              <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700">
+                <p className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">Material</p>
+                <p className="font-bold text-gray-900 dark:text-white">{getMat(selectedReq.materialId)?.description}</p>
+                <p className="font-mono text-xs text-gray-400 mt-0.5">{getMat(selectedReq.materialId)?.materialNo}</p>
+                <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-600 dark:text-gray-400">
+                  <span>Tipe: <strong className="text-indigo-600 dark:text-indigo-400">{selectedReq.type || 'Request'}</strong></span>
+                  <span>Qty: <strong className="text-gray-900 dark:text-white">{selectedReq.qty} {getMat(selectedReq.materialId)?.uom}</strong></span>
+                  <span>Plant: <strong className="text-gray-900 dark:text-white">{getMat(selectedReq.materialId)?.plant}</strong></span>
                 </div>
+              </div>
 
-                <div className="p-5 flex-1 space-y-5">
-                  {/* Material Info */}
-                  <div className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-gray-100 dark:border-gray-600">
-                    <p className="text-xs text-gray-400 mb-2 font-medium uppercase tracking-wider">Material</p>
-                    <p className="font-bold text-gray-900 dark:text-white">{getMat(selectedReq.materialId)?.description}</p>
-                    <p className="font-mono text-sm text-gray-500">{getMat(selectedReq.materialId)?.materialNo}</p>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                      <span>Type: <strong className="text-indigo-600 uppercase">{selectedReq.type || 'Request'}</strong></span>
-                      <span className="text-gray-400">|</span>
-                      <span>Qty: <strong className="text-blue-600">{selectedReq.qty} {getMat(selectedReq.materialId)?.uom}</strong></span>
-                      <span className="text-gray-400">|</span>
-                      <span>Plant: <strong>{getMat(selectedReq.materialId)?.plant}</strong></span>
-                    </div>
+              {/* Requester */}
+              <div>
+                <p className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">Requester</p>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center text-indigo-700 dark:text-indigo-400 font-bold text-sm shrink-0">
+                    {getUser(selectedReq.userId)?.name.charAt(0)}
                   </div>
-
-                  {/* Requester */}
                   <div>
-                    <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Requester</p>
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-sm">
-                        {getUser(selectedReq.userId)?.name.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-gray-900 dark:text-white">{getUser(selectedReq.userId)?.name}</p>
-                        <p className="text-xs text-gray-400">{getUser(selectedReq.userId)?.department} · {new Date(selectedReq.requestedAt).toLocaleString()}</p>
-                      </div>
-                    </div>
-                    <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-700/30 rounded-lg text-sm text-gray-600 dark:text-gray-300 italic">"{selectedReq.justification}"</div>
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white">{getUser(selectedReq.userId)?.name}</p>
+                    <p className="text-xs text-gray-400">{getUser(selectedReq.userId)?.department} · {new Date(selectedReq.requestedAt).toLocaleString()}</p>
                   </div>
+                </div>
+                {selectedReq.justification && (
+                  <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg text-xs text-gray-600 dark:text-gray-300 italic">
+                    "{selectedReq.justification}"
+                  </div>
+                )}
+              </div>
 
-                  {/* Approval Timeline */}
-                  <div>
-                    <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">Approval Timeline</p>
-                    <div className="flex items-center gap-1">
-                      {APPROVAL_LEVELS.map((level, i) => {
-                        const step = getTimelineStep(selectedReq.status);
-                        const done = step > i + 1 || step === 5;
-                        const active = step === i + 1;
-                        const rejected = step === -1;
-                        return (
-                          <div key={level} className="flex items-center flex-1">
-                            <div className="flex flex-col items-center flex-1">
-                              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors
-                                ${rejected && active ? 'bg-red-500 border-red-500 text-white' :
-                                  done ? 'bg-green-500 border-green-500 text-white' :
-                                  active ? 'bg-blue-500 border-blue-500 text-white animate-pulse' :
-                                  'bg-gray-100 border-gray-200 text-gray-400 dark:bg-gray-700 dark:border-gray-600'}`}>
-                                {done ? <Check size={14} /> : i + 1}
-                              </div>
-                              <p className="text-xs text-gray-400 mt-1 text-center leading-tight">{level}</p>
-                            </div>
-                            {i < APPROVAL_LEVELS.length - 1 && (
-                              <div className={`h-0.5 flex-1 -mt-5 ${done ? 'bg-green-400' : 'bg-gray-200 dark:bg-gray-600'}`}></div>
-                            )}
+              {/* Approval Timeline */}
+              <div>
+                <p className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3">Approval Timeline</p>
+                <div className="flex items-center gap-1">
+                  {APPROVAL_LEVELS.map((level, i) => {
+                    const step = getTimelineStep(selectedReq.status);
+                    const done = step > i + 1 || step === 5;
+                    const active = step === i + 1;
+                    return (
+                      <div key={level} className="flex items-center flex-1">
+                        <div className="flex flex-col items-center flex-1">
+                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors
+                            ${done ? 'bg-emerald-500 border-emerald-500 text-white' :
+                              active ? 'bg-indigo-500 border-indigo-500 text-white' :
+                              'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-400'}`}>
+                            {done ? <Check size={12} /> : i + 1}
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Approve/Reject Actions */}
-                  <div className="border-t border-gray-100 dark:border-gray-700 pt-5 space-y-3">
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Comment (optional for approval)</label>
-                      <textarea rows={2} value={comment} onChange={e => setComment(e.target.value)} placeholder="Add a comment..."
-                        className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-blue-500 focus:border-blue-500" />
-                    </div>
-                    <div className="flex gap-3">
-                      <button onClick={() => handleApprove(selectedReq)}
-                        className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm">
-                        <Check size={16} />Approve
-                      </button>
-                      <button onClick={() => setShowRejectForm(!showRejectForm)}
-                        className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm">
-                        <X size={16} />Reject
-                      </button>
-                    </div>
-                    {showRejectForm && (
-                      <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg space-y-2">
-                        <label className="block text-xs font-medium text-red-700 dark:text-red-400">Rejection Reason *</label>
-                        <textarea rows={2} value={rejectComment} onChange={e => setRejectComment(e.target.value)} placeholder="Reason for rejection is required..."
-                          className="w-full p-2 text-sm border border-red-200 dark:border-red-700 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
-                        <button onClick={() => handleReject(selectedReq)}
-                          className="w-full py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 font-medium transition-colors">
-                          Confirm Rejection
-                        </button>
+                          <p className="text-[10px] text-gray-400 mt-1 text-center">{level}</p>
+                        </div>
+                        {i < APPROVAL_LEVELS.length - 1 && (
+                          <div className={`h-0.5 flex-1 -mt-5 ${done ? 'bg-emerald-400' : 'bg-gray-200 dark:bg-gray-700'}`} />
+                        )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })}
                 </div>
+              </div>
+
+              {/* Actions */}
+              <div className="border-t border-gray-100 dark:border-gray-800 pt-4 space-y-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5">Komentar (opsional)</label>
+                  <textarea rows={2} value={comment} onChange={e => setComment(e.target.value)} placeholder="Tambahkan komentar..."
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white resize-none" />
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => handleApprove(selectedReq)}
+                    className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                    <Check size={15} /> Approve
+                  </button>
+                  <button onClick={() => setShowRejectForm(v => !v)}
+                    className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                    <X size={15} /> Reject
+                  </button>
+                </div>
+                {showRejectForm && (
+                  <div className="p-4 bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 rounded-xl space-y-2">
+                    <label className="block text-xs font-semibold text-red-700 dark:text-red-400">Alasan Penolakan *</label>
+                    <textarea rows={2} value={rejectComment} onChange={e => setRejectComment(e.target.value)} placeholder="Wajib diisi..."
+                      className="w-full p-2.5 text-sm border border-red-200 dark:border-red-500/30 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white resize-none" />
+                    <button onClick={() => handleReject(selectedReq)}
+                      className="w-full py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                      Konfirmasi Penolakan
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -441,3 +451,4 @@ export default function ApprovalInbox() {
     </div>
   );
 }
+

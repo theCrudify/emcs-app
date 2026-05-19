@@ -232,6 +232,7 @@ export default function MRP() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-gray-500 uppercase bg-gray-50 dark:bg-gray-700/50">
                 <tr>
+                  <th className="px-5 py-3 text-center w-10">#</th>
                   <th onClick={() => requestPlannedSort('id')} className="px-5 py-3 cursor-pointer hover:text-blue-600">Order ID {plannedSort?.key === 'id' ? (plannedSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestPlannedSort('materialNo')} className="px-5 py-3 cursor-pointer hover:text-blue-600">Material {plannedSort?.key === 'materialNo' ? (plannedSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th className="px-5 py-3">Plant / Loc</th>
@@ -242,10 +243,12 @@ export default function MRP() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {Array.isArray(paginatedPlannedOrders) && paginatedPlannedOrders.map(po => {
+                {Array.isArray(paginatedPlannedOrders) && paginatedPlannedOrders.map((po, idx) => {
                   const mat = getMaterial(po.materialId);
+                  const rowNo = (plannedPage - 1) * rowsPerPage + idx + 1;
                   return (
                     <tr key={po.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                      <td className="px-5 py-3.5 text-xs text-gray-400 dark:text-gray-500 font-medium text-center">{rowNo}</td>
                       <td className="px-5 py-3.5 font-mono text-xs text-gray-600 dark:text-gray-400">{po.id}</td>
                       <td className="px-5 py-3.5">
                         <div className="font-medium text-gray-900 dark:text-white text-xs">{mat?.materialNo}</div>

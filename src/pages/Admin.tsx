@@ -177,6 +177,7 @@ export default function Admin() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-gray-500 uppercase bg-gray-50 dark:bg-gray-700/50 dark:text-gray-400">
                 <tr>
+                  <th className="px-6 py-3 text-center w-10">#</th>
                   <th onClick={() => requestUsersSort('name')} className="px-6 py-3 cursor-pointer hover:text-blue-600">Name {usersSort?.key === 'name' ? (usersSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestUsersSort('email')} className="px-6 py-3 cursor-pointer hover:text-blue-600">Email {usersSort?.key === 'email' ? (usersSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestUsersSort('role')} className="px-6 py-3 cursor-pointer hover:text-blue-600">Role {usersSort?.key === 'role' ? (usersSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
@@ -186,8 +187,9 @@ export default function Admin() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {paginatedUsers.map(u => (
+                {paginatedUsers.map((u, idx) => (
                   <tr key={u.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                    <td className="px-6 py-4 text-xs text-gray-400 dark:text-gray-500 font-medium text-center">{(usersPage - 1) * rowsPerPage + idx + 1}</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-xs">{u.name.charAt(0)}</div>
@@ -209,7 +211,7 @@ export default function Admin() {
                   </tr>
                 ))}
                 {paginatedUsers.length === 0 && (
-                  <tr><td colSpan={6} className="px-6 py-10 text-center text-gray-400 text-sm">No users found.</td></tr>
+                  <tr><td colSpan={7} className="px-6 py-10 text-center text-gray-400 text-sm">No users found.</td></tr>
                 )}
               </tbody>
             </table>
@@ -267,6 +269,7 @@ export default function Admin() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-gray-500 uppercase bg-gray-50 dark:bg-gray-700/50">
                 <tr>
+                  <th className="px-6 py-3 text-center w-10">#</th>
                   <th onClick={() => requestLogsSort('timestamp')} className="px-6 py-3 cursor-pointer hover:text-blue-600">Timestamp {logsSort?.key === 'timestamp' ? (logsSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestLogsSort('userId')} className="px-6 py-3 cursor-pointer hover:text-blue-600">User {logsSort?.key === 'userId' ? (logsSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
                   <th onClick={() => requestLogsSort('action')} className="px-6 py-3 cursor-pointer hover:text-blue-600">Action {logsSort?.key === 'action' ? (logsSort.direction === 'asc' ? '↑' : '↓') : ''}</th>
@@ -275,8 +278,9 @@ export default function Admin() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {paginatedLogs.map(log => (
+                {paginatedLogs.map((log, idx) => (
                   <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                    <td className="px-6 py-3.5 text-xs text-gray-400 dark:text-gray-500 font-medium text-center">{(logsPage - 1) * rowsPerPage + idx + 1}</td>
                     <td className="px-6 py-3.5 text-xs text-gray-500 whitespace-nowrap">{new Date(log.timestamp).toLocaleString()}</td>
                     <td className="px-6 py-3.5 font-medium text-gray-900 dark:text-white">{getUserName(log.userId)}</td>
                     <td className="px-6 py-3.5">
@@ -287,7 +291,7 @@ export default function Admin() {
                   </tr>
                 ))}
                 {paginatedLogs.length === 0 && (
-                  <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-400 text-sm">No activity logs found.</td></tr>
+                  <tr><td colSpan={6} className="px-6 py-10 text-center text-gray-400 text-sm">No activity logs found.</td></tr>
                 )}
               </tbody>
             </table>

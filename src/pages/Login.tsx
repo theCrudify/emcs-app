@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ShieldAlert, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
+import { ShieldAlert, Mail, Lock, AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState(''); // Password is just dummy
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
@@ -15,94 +15,96 @@ export default function Login() {
     e.preventDefault();
     setIsLoading(true);
     setError('');
-    
-    // Simulate network delay for effect
     await new Promise(r => setTimeout(r, 800));
-    
     const success = await login(email);
-    if (success) {
-      navigate('/');
-    } else {
-      setError('Invalid credentials. Please use one of the dummy accounts.');
-    }
+    if (success) navigate('/');
+    else setError('Invalid credentials. Use a demo account below.');
     setIsLoading(false);
   };
 
+  const accounts = [
+    { email: 'user@emcs.local', label: 'User' },
+    { email: 'spv@emcs.local', label: 'Supervisor' },
+    { email: 'head@emcs.local', label: 'Dept Head' },
+    { email: 'admin@emcs.local', label: 'Admin' },
+  ];
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4 font-sans">
-      <div className="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
-        <div className="p-8">
-          <div className="flex justify-center mb-6 text-blue-600 dark:text-blue-400">
-            <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/40 rounded-full flex items-center justify-center shadow-inner">
-              <ShieldAlert size={36} />
-            </div>
-          </div>
-          <h2 className="text-3xl font-extrabold text-center text-gray-900 dark:text-white mb-2 tracking-tight">Welcome to EMCS</h2>
-          <p className="text-center text-gray-500 dark:text-gray-400 mb-8 text-sm">Enterprise Material Control System</p>
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden font-sans">
+      {/* Animated Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl animate-float"></div>
+        <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-violet-600/15 rounded-full blur-3xl animate-float" style={{ animationDelay: '3s' }}></div>
+        <div className="absolute inset-0 opacity-[0.03]" style={{
+          backgroundImage: 'linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px)',
+          backgroundSize: '60px 60px'
+        }}></div>
+      </div>
 
-          {error && (
-            <div className="mb-6 flex items-center gap-2 p-3 bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-lg text-sm border border-red-100 dark:border-red-800">
-              <AlertCircle size={16} />
-              <p>{error}</p>
-            </div>
-          )}
+      {/* Card */}
+      <div className="relative w-full max-w-[420px] mx-4 animate-scale-in">
+        <div className="bg-white/[0.07] backdrop-blur-2xl rounded-3xl shadow-2xl shadow-black/20 border border-white/[0.08] overflow-hidden">
+          <div className="h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500"></div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Email Address</label>
+          <div className="p-8 pt-10">
+            <div className="flex justify-center mb-8">
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                  <Mail size={18} />
+                <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl flex items-center justify-center shadow-xl shadow-indigo-500/30 ring-1 ring-white/10 transform rotate-3 hover:rotate-0 transition-transform duration-300">
+                  <ShieldAlert size={36} className="text-white" />
                 </div>
-                <input
-                  type="email"
-                  required
-                  className="w-full pl-10 pr-3 py-2.5 bg-gray-50 border border-gray-200 text-gray-900 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 transition-shadow"
-                  placeholder="name@emcs.local"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Password</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                  <Lock size={18} />
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-lg flex items-center justify-center ring-2 ring-slate-900">
+                  <Sparkles size={12} className="text-white" />
                 </div>
-                <input
-                  type="password"
-                  required
-                  className="w-full pl-10 pr-3 py-2.5 bg-gray-50 border border-gray-200 text-gray-900 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 transition-shadow"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-3 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-md shadow-blue-500/20 mt-6"
-            >
-              {isLoading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>Sign In <ArrowRight size={16} /></>
-              )}
-            </button>
-          </form>
-        </div>
-        <div className="px-8 py-4 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-100 dark:border-gray-700">
-          <p className="text-xs text-center text-gray-500 dark:text-gray-400 mb-2 font-medium">Dummy Accounts (Any password works):</p>
-          <div className="flex justify-center gap-3 text-xs text-gray-600 dark:text-gray-300 flex-wrap">
-            <span className="bg-white dark:bg-gray-600 px-2 py-1 rounded shadow-sm border border-gray-200 dark:border-gray-600 cursor-pointer hover:border-blue-400 transition-colors" onClick={() => setEmail('user@emcs.local')}>user@emcs.local</span>
-            <span className="bg-white dark:bg-gray-600 px-2 py-1 rounded shadow-sm border border-gray-200 dark:border-gray-600 cursor-pointer hover:border-blue-400 transition-colors" onClick={() => setEmail('spv@emcs.local')}>spv@emcs.local</span>
-            <span className="bg-white dark:bg-gray-600 px-2 py-1 rounded shadow-sm border border-gray-200 dark:border-gray-600 cursor-pointer hover:border-blue-400 transition-colors" onClick={() => setEmail('head@emcs.local')}>head@emcs.local</span>
+            <h2 className="text-2xl font-extrabold text-center text-white mb-1 tracking-tight">Welcome to EMCS</h2>
+            <p className="text-center text-indigo-300/60 mb-8 text-sm font-medium">Enterprise Material Control System</p>
+
+            {error && (
+              <div className="mb-6 flex items-center gap-2.5 p-3.5 bg-rose-500/10 text-rose-300 rounded-xl text-sm border border-rose-500/20 animate-fade-in">
+                <AlertCircle size={16} className="shrink-0" />
+                <p className="text-[13px]">{error}</p>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="block text-[12px] font-semibold text-indigo-200/50 mb-2 uppercase tracking-wider">Email</label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500 group-focus-within:text-indigo-400 transition-colors"><Mail size={16} /></div>
+                  <input type="email" required placeholder="name@emcs.local" value={email} onChange={e => setEmail(e.target.value)}
+                    className="w-full pl-11 pr-4 py-3 bg-white/[0.06] border border-white/[0.08] text-white rounded-xl focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/40 placeholder-slate-500 text-sm transition-all hover:bg-white/[0.08]" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[12px] font-semibold text-indigo-200/50 mb-2 uppercase tracking-wider">Password</label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500 group-focus-within:text-indigo-400 transition-colors"><Lock size={16} /></div>
+                  <input type="password" required placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)}
+                    className="w-full pl-11 pr-4 py-3 bg-white/[0.06] border border-white/[0.08] text-white rounded-xl focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/40 placeholder-slate-500 text-sm transition-all hover:bg-white/[0.08]" />
+                </div>
+              </div>
+              <button type="submit" disabled={isLoading}
+                className="w-full flex items-center justify-center gap-2 text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 font-semibold rounded-xl text-sm px-5 py-3.5 transition-all disabled:opacity-60 shadow-xl shadow-indigo-500/25 hover:shadow-indigo-500/40 active:scale-[0.98] ring-1 ring-indigo-400/20 mt-2 cursor-pointer">
+                {isLoading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <>Sign In <ArrowRight size={16} /></>}
+              </button>
+            </form>
+          </div>
+
+          <div className="px-8 py-5 bg-white/[0.03] border-t border-white/[0.06]">
+            <p className="text-[11px] text-center text-slate-500 mb-3 font-semibold uppercase tracking-wider">Demo Accounts</p>
+            <div className="flex justify-center gap-2 flex-wrap">
+              {accounts.map(a => (
+                <button key={a.email} onClick={() => setEmail(a.email)}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${email === a.email ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' : 'bg-white/[0.04] text-slate-400 border-white/[0.06] hover:border-indigo-500/30 hover:text-indigo-300'}`}>
+                  {a.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
+        <p className="text-center text-[10px] text-slate-600 mt-6 font-medium">EMCS v1.0 · SAP Business One Integration</p>
       </div>
     </div>
   );

@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
-  LayoutDashboard, Database, Activity, Inbox, LogOut, ShieldAlert,
+  LayoutDashboard, Database, Activity, LogOut, ShieldCheck,
   Package, FileBarChart2, Settings, ChevronDown, ChevronRight,
-  Sun, Moon
+  Sun, Moon, Bell, PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 
 interface NavItem {
@@ -15,16 +15,17 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { name: 'Dashboard', path: '/', icon: <LayoutDashboard size={18} /> },
+  { name: 'Dashboard', path: '/', icon: <LayoutDashboard size={16} /> },
   {
-    name: 'Master Data', icon: <Database size={18} />,
+    name: 'Master Data', icon: <Database size={16} />,
     children: [
       { name: 'Inventory Master', path: '/master-data' },
     ]
   },
   {
-    name: 'Inventory Management', icon: <Package size={18} />,
+    name: 'Inventory Management', icon: <Package size={16} />,
     children: [
+      { name: 'Approval Workflow', path: '/approval' },
       { name: 'GRPO', path: '/inventory/grpo' },
       { name: 'Goods Receipt (GR)', path: '/inventory/gr' },
       { name: 'Goods Issue (GI)', path: '/inventory/gi' },
@@ -33,7 +34,7 @@ const navItems: NavItem[] = [
     ]
   },
   {
-    name: 'MRP', icon: <Activity size={18} />,
+    name: 'MRP', icon: <Activity size={16} />,
     children: [
       { name: 'Reorder Point', path: '/mrp' },
       { name: 'Request Material', path: '/mrp?tab=request' },
@@ -41,24 +42,16 @@ const navItems: NavItem[] = [
     ]
   },
   {
-    name: 'Approval', icon: <Inbox size={18} />,
-    children: [
-      { name: 'Approval Inbox', path: '/approval' },
-      { name: 'Approval History', path: '/approval?tab=history' },
-    ]
-  },
-  {
-    name: 'Reports', icon: <FileBarChart2 size={18} />,
+    name: 'Reports', icon: <FileBarChart2 size={16} />,
     children: [
       { name: 'Inventory Report', path: '/reports/inventory' },
       { name: 'Procurement Report', path: '/reports/procurement' },
     ]
   },
   {
-    name: 'Admin', icon: <Settings size={18} />,
+    name: 'Admin', icon: <Settings size={16} />,
     children: [
-      { name: 'User Management', path: '/admin' },
-      { name: 'Role & Permission', path: '/admin?tab=roles' },
+      { name: 'User & Access Control', path: '/admin' },
       { name: 'System Logs', path: '/admin?tab=logs' },
     ]
   },
@@ -68,8 +61,11 @@ export default function MainLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [openMenus, setOpenMenus] = useState<string[]>(['Dashboard', 'Master Data', 'MRP', 'Approval']);
-  
+  const [openMenus, setOpenMenus] = useState<string[]>([
+    'Dashboard', 'Master Data', 'Inventory Management', 'MRP'
+  ]);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem('theme');
     if (saved) return saved === 'dark';
@@ -77,11 +73,12 @@ export default function MainLayout() {
   });
 
   useEffect(() => {
+    const root = document.documentElement;
     if (isDark) {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
       localStorage.setItem('theme', 'dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
       localStorage.setItem('theme', 'light');
     }
   }, [isDark]);
@@ -121,53 +118,108 @@ export default function MainLayout() {
     return 'EMCS';
   };
 
+  const getParentName = () => {
+    for (const item of navItems) {
+      if (item.children) {
+        const match = item.children.find(c => {
+          const [cPath, cQuery] = c.path.split('?');
+          const currentSearch = location.search.replace('?', '');
+          if (cQuery) return location.pathname === cPath && currentSearch === cQuery;
+          return location.pathname === cPath && !location.search;
+        });
+        if (match) return item.name;
+      }
+    }
+    return null;
+  };
+
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900 font-sans">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col shadow-sm overflow-hidden">
-        <div className="h-16 flex items-center px-5 border-b border-gray-200 dark:border-gray-700 shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow">
-              <ShieldAlert size={18} className="text-white" />
-            </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-gray-900 dark:text-white">EMCS</span>
-              <span className="block text-[10px] text-gray-400 leading-none -mt-0.5">Enterprise Material Control</span>
-            </div>
+    <div className="flex h-screen bg-gray-50 dark:bg-gray-950 font-sans">
+
+      {/* ── Sidebar ── */}
+      <aside className={`
+        ${sidebarOpen ? 'w-60' : 'w-0 overflow-hidden'}
+        shrink-0 flex flex-col
+        bg-white dark:bg-gray-900
+        border-r border-gray-200 dark:border-gray-800
+        transition-all duration-300 ease-in-out
+        z-20
+      `}>
+        {/* Brand */}
+        <div className="h-14 flex items-center px-4 border-b border-gray-100 dark:border-gray-800 shrink-0 gap-3">
+          <div className="w-7 h-7 bg-indigo-600 rounded-lg flex items-center justify-center shrink-0">
+            <ShieldCheck size={15} className="text-white" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[13px] font-bold text-gray-900 dark:text-white leading-none">EMCS</p>
+            <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-none mt-0.5 truncate">Enterprise Material Control</p>
           </div>
         </div>
 
+        {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
-          {navItems.map((item) => {
+          {navItems.map(item => {
             if (item.path && !item.children) {
-              const isActive = location.pathname === item.path;
+              const isActive = location.pathname === item.path && !location.search;
               return (
                 <Link key={item.name} to={item.path}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all ${isActive ? 'bg-blue-50 text-blue-700 font-semibold dark:bg-blue-900/30 dark:text-blue-400' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'}`}>
-                  {item.icon}{item.name}
+                  className={`
+                    flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors
+                    ${isActive
+                      ? 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400'
+                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200'
+                    }
+                  `}>
+                  <span className={isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-400 dark:text-gray-500'}>
+                    {item.icon}
+                  </span>
+                  {item.name}
                 </Link>
               );
             }
+
             const isOpen = openMenus.includes(item.name);
             const active = isChildActive(item);
+
             return (
               <div key={item.name}>
                 <button onClick={() => toggleMenu(item.name)}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-sm transition-all ${active ? 'text-blue-700 font-semibold dark:text-blue-400' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'}`}>
-                  <span className="flex items-center gap-2.5">{item.icon}{item.name}</span>
-                  {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                  className={`
+                    w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors
+                    ${active
+                      ? 'text-indigo-700 dark:text-indigo-400'
+                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200'
+                    }
+                  `}>
+                  <span className="flex items-center gap-2.5">
+                    <span className={active ? 'text-indigo-500 dark:text-indigo-400' : 'text-gray-400 dark:text-gray-500'}>
+                      {item.icon}
+                    </span>
+                    {item.name}
+                  </span>
+                  {isOpen
+                    ? <ChevronDown size={13} className="text-gray-400 dark:text-gray-600" />
+                    : <ChevronRight size={13} className="text-gray-400 dark:text-gray-600" />
+                  }
                 </button>
+
                 {isOpen && item.children && (
-                  <div className="ml-4 mt-0.5 border-l-2 border-gray-100 dark:border-gray-700 pl-3 space-y-0.5">
+                  <div className="mt-0.5 ml-[22px] pl-3 border-l border-gray-100 dark:border-gray-800 space-y-0.5">
                     {item.children.map(child => {
-                        const [cPath, cQuery] = child.path.split('?');
-                        const currentSearch = location.search.replace('?', '');
-                        const childActive = cQuery
-                          ? location.pathname === cPath && currentSearch === cQuery
-                          : location.pathname === cPath && !location.search;
+                      const [cPath, cQuery] = child.path.split('?');
+                      const currentSearch = location.search.replace('?', '');
+                      const childActive = cQuery
+                        ? location.pathname === cPath && currentSearch === cQuery
+                        : location.pathname === cPath && !location.search;
                       return (
                         <Link key={child.name} to={child.path}
-                          className={`flex items-center px-2 py-1.5 rounded text-xs transition-all ${childActive ? 'bg-blue-50 text-blue-700 font-semibold dark:bg-blue-900/20 dark:text-blue-400' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50 dark:hover:text-white dark:hover:bg-gray-700/50'}`}>
+                          className={`
+                            block px-3 py-1.5 rounded-md text-[12px] font-medium transition-colors
+                            ${childActive
+                              ? 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400'
+                              : 'text-gray-500 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-800 dark:hover:text-gray-300'
+                            }
+                          `}>
                           {child.name}
                         </Link>
                       );
@@ -179,41 +231,72 @@ export default function MainLayout() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-200 dark:border-gray-700 shrink-0">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow">
+        {/* User */}
+        <div className="p-3 border-t border-gray-100 dark:border-gray-800 shrink-0">
+          <div className="flex items-center gap-2.5 px-2 py-2 rounded-lg mb-2">
+            <div className="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center text-indigo-700 dark:text-indigo-400 font-bold text-xs shrink-0">
               {user?.name.charAt(0)}
             </div>
-            <div className="overflow-hidden">
-              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{user?.name}</p>
-              <p className="text-xs text-gray-400 truncate">{user?.role}</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-semibold text-gray-800 dark:text-gray-200 truncate">{user?.name}</p>
+              <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate">{user?.role}</p>
             </div>
           </div>
           <button onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-gray-500 bg-gray-50 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-red-900/20 dark:hover:text-red-400">
-            <LogOut size={14} />Sign Out
+            className="w-full flex items-center justify-center gap-2 py-1.5 text-[12px] font-medium text-gray-500 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors">
+            <LogOut size={13} /> Sign Out
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="h-16 bg-white/80 backdrop-blur-md dark:bg-gray-800/80 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-8 shadow-sm z-10 sticky top-0 transition-colors">
-          <h1 className="text-lg font-bold text-gray-800 dark:text-white">{getPageTitle()}</h1>
-          <div className="flex items-center gap-4">
-            <button onClick={() => setIsDark(!isDark)} aria-label="Toggle Dark Mode"
-              className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg dark:text-gray-400 dark:hover:bg-gray-700 transition-colors">
-              {isDark ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
+      {/* ── Content ── */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
+        {/* Topbar */}
+        <header className="h-14 shrink-0 flex items-center justify-between px-5 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 z-10">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(v => !v)}
+              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              aria-label="Toggle sidebar">
+              {sidebarOpen
+                ? <PanelLeftClose size={17} />
+                : <PanelLeftOpen size={17} />
+              }
+            </button>
+            <div>
+              {getParentName() && (
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wider leading-none mb-0.5">
+                  {getParentName()}
+                </p>
+              )}
+              <h1 className="text-[14px] font-semibold text-gray-800 dark:text-gray-100 leading-none">
+                {getPageTitle()}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button className="relative p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+              <Bell size={16} />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full" />
+            </button>
+            <button
+              onClick={() => setIsDark(v => !v)}
+              className="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              aria-label="Toggle theme">
+              {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
           </div>
         </header>
-        <div className="flex-1 overflow-auto p-6">
-          <div className="max-w-7xl mx-auto">
+
+        {/* Page */}
+        <main className="flex-1 overflow-auto p-5 lg:p-6">
+          <div className="max-w-[1400px] mx-auto">
             <Outlet />
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

@@ -9,7 +9,9 @@ import MRP from './pages/MRP.tsx';
 import ApprovalInbox from './pages/ApprovalInbox.tsx';
 import Admin from './pages/Admin.tsx';
 import InventoryTransaction from './pages/InventoryTransaction.tsx';
-import Placeholder from './pages/Placeholder.tsx';
+import InventoryTransactionForm from './pages/InventoryTransactionForm.tsx';
+import InventoryReport from './pages/reports/InventoryReport.tsx';
+import ProcurementReport from './pages/reports/ProcurementReport.tsx';
 
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const { isAuthenticated } = useAuth();
@@ -29,13 +31,18 @@ function AppRoutes() {
         <Route path="admin" element={<Admin />} />
         {/* Inventory Management — Phase 2 Placeholders */}
         <Route path="inventory/grpo" element={<InventoryTransaction />} />
+        <Route path="inventory/grpo/new" element={<InventoryTransactionForm />} />
         <Route path="inventory/gr" element={<InventoryTransaction />} />
+        <Route path="inventory/gr/new" element={<InventoryTransactionForm />} />
         <Route path="inventory/gi" element={<InventoryTransaction />} />
+        <Route path="inventory/gi/new" element={<InventoryTransactionForm />} />
         <Route path="inventory/transfer" element={<InventoryTransaction />} />
+        <Route path="inventory/transfer/new" element={<InventoryTransactionForm />} />
         <Route path="inventory/sas" element={<InventoryTransaction />} />
-        {/* Reports — Phase 2 Placeholders */}
-        <Route path="reports/inventory" element={<Placeholder title="Inventory Report" description="Comprehensive inventory reports with Power BI embed integration and PDF/Excel export." />} />
-        <Route path="reports/procurement" element={<Placeholder title="Procurement Report" description="SPBJ monitoring, procurement trend analysis, and vendor performance scoring." />} />
+        <Route path="inventory/sas/new" element={<InventoryTransactionForm />} />
+        {/* Reports */}
+        <Route path="reports/inventory" element={<InventoryReport />} />
+        <Route path="reports/procurement" element={<ProcurementReport />} />
       </Route>
     </Routes>
   );
